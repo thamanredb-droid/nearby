@@ -347,8 +347,8 @@ html, body { height: 100%; }
 .ticker__item em { font-style: normal; font-size: 15px; opacity: .9; }
 
 /* Sections */
-.section { max-width: 1180px; margin: 0 auto; padding: 104px 28px; }
-.section--tight { padding: 76px 28px; }
+.section { max-width: 1180px; margin: 0 auto; padding: 90px 28px; }
+.section--tight { padding: 68px 28px; }
 .section__head { max-width: 720px; margin-bottom: 44px; opacity: 0; transform: translateY(10px); transition: opacity .6s, transform .6s; }
 .section__head.in { opacity: 1; transform: none; }
 .section__head h2 { margin-top: 16px; font-size: clamp(28px, 3.4vw, 42px); line-height: 1.12; letter-spacing: -0.035em; }
