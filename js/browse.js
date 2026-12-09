@@ -142,11 +142,11 @@ export class BrowseView {
 
   updateAIBtn() {
     if (!this.aiBtn) return;
-    this.aiBtn.replaceChildren(
+    this.aiBtn.replaceChildren(...[
       h("span.ai-btn__orb", { html: icon("sparkle") }),
       h("span.ai-btn__label", {}, "Nearby AI"),
       isMember() ? null : h("span.ai-btn__lock", { html: icon("lock") })
-    );
+    ].filter(Boolean));
   }
 
   centerLabel() {

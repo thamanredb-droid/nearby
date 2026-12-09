@@ -107,7 +107,7 @@ export function renderLanding(node, ctx) {
     ),
     h("div.featuregrid", {}, features.map(([ic, title, body], i) =>
       h("article.feature", { style: { animationDelay: `${i * 60}ms` } },
-        h("span.feature__icon", { html: ic === "pin2" ? icon("pin") : icon(ic) }),
+        h("span.feature__icon", { html: ic === "pin2" ? icon("sliders") : icon(ic) }),
         h("h3", {}, title),
         h("p", {}, body)
       )
