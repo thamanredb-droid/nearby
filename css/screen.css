@@ -556,3 +556,18 @@ body.is-app #root { height: 100vh; overflow: hidden; }
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
   html { scroll-behavior: auto; }
 }
+
+/* ── Scrollbars (app surfaces) ───────────────────────────────────────── */
+
+.results, .ai-log, .page, .drawer, .arealist, .profilemenu {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, .16) transparent;
+}
+.results::-webkit-scrollbar, .ai-log::-webkit-scrollbar, .page::-webkit-scrollbar,
+.drawer::-webkit-scrollbar, .arealist::-webkit-scrollbar { width: 8px; height: 8px; }
+.results::-webkit-scrollbar-thumb, .ai-log::-webkit-scrollbar-thumb, .page::-webkit-scrollbar-thumb,
+.drawer::-webkit-scrollbar-thumb, .arealist::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, .14); border-radius: 99px;
+}
+.results::-webkit-scrollbar-thumb:hover, .ai-log::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, .26); }
+.results { overflow-x: hidden; }
