@@ -112,6 +112,21 @@ body.is-app #root { height: 100vh; overflow: hidden; }
 .listbar { display: flex; gap: 8px; padding: 0 18px 12px; align-items: center; border-bottom: 1px solid var(--line); }
 .listbar .select { margin-left: auto; }
 
+.list-head { flex-wrap: wrap; }
+.locbanner {
+  flex-basis: 100%; display: flex; align-items: center; gap: 8px;
+  margin: 0 0 10px; padding: 9px 11px; border-radius: 11px; cursor: pointer;
+  border: 1px solid rgba(139,107,255,.45); background: rgba(139,107,255,.12);
+  color: #cfc6ff; font-size: 12px; text-align: left; font-family: inherit;
+}
+.locbanner svg { width: 15px; height: 15px; flex: none; }
+
+.attrib {
+  margin: 0; padding: 8px 18px 10px; font-size: 10.5px; letter-spacing: .02em;
+  color: #6b7383; border-top: 1px solid var(--line);
+}
+.attrib a { color: inherit; }
+
 .results { overflow-y: auto; scrollbar-color: #262c3c transparent; padding: 12px; display: grid; gap: 8px; align-content: start; flex: 1; }
 
 .place-card {

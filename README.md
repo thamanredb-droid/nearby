@@ -142,7 +142,7 @@ The gate itself is real: `store.state.membership.active` is the only thing that 
 
 | Piece | Demo (no keys) | With keys |
 |---|---|---|
-| **Places data** | 46 hand-written listings around Bengaluru across 20 categories, plus deterministically generated listings for any other coordinate (clearly labelled sample data) | Live Google Places (New) results, mapped into the same shape |
+| **Places data** | **Real places from OpenStreetMap**, queried live in the browser through the Overpass API at whatever point you pick — no key, no signup. Only if every public Overpass mirror is unreachable does it fall back to the 46 sample listings (the footer line says which you are seeing) | Live Google Places (New) results, mapped into the same shape |
 | **Map** | Custom canvas map: real coordinates projected, streets/parks/river drawn, radius ring, clickable pins, hover tooltips | Google Maps JS with a dark style and Google markers |
 | **Sign-in** | Account picker with three demo profiles, or type any name/email | Google Identity Services / Apple JS, real JWT, real name/email/picture |
 | **AI** | Local intent engine: category, budget, "best", "closest", "open now", named places, plans, voice; answers grounded in local data | Any OpenAI-compatible model, same UI and grounding |
@@ -150,9 +150,17 @@ The gate itself is real: `store.state.membership.active` is the only thing that 
 | **Membership** | Real gate + real state transitions, demo checkout that charges nothing | Hosted Stripe checkout, unlock on return (verify server-side for production) |
 | **Storage** | `localStorage` — profile, history, membership | Same (no backend) |
 
-Sample listings are fiction: the names, reviews and phone numbers are invented. The Bengaluru neighbourhoods and coordinates are real so the map behaves correctly.
+OpenStreetMap places are the real ones on the ground (names, coordinates, addresses, phone and opening hours where mappers recorded them) and carry no star ratings — OSM does not have them, so those cards say "New on the map" rather than inventing a score. OpenStreetMap data is ODbL: keep the "© OpenStreetMap contributors" line visible.
+
+The fallback sample listings are fiction: those names, reviews and phone numbers are invented. The Bengaluru neighbourhoods and coordinates are real so the map behaves correctly.
 
 ---
+
+## Live data and your location
+
+Listings come from OpenStreetMap's Overpass API, called directly from the browser — several public mirrors are tried in turn (`js/osm.js`). Nothing is proxied, so there is no server to run and no key to paste; if a network blocks Overpass the app says so in the footer and shows the sample set.
+
+Location is never faked: the app asks the browser for a precise fix on first use, and while it has no fix it labels the screen "You're seeing Bengaluru — tap to use your real location" instead of pretending that is where you are.
 
 ## Deploy
 

@@ -132,6 +132,7 @@ export function avatarNode(user, size = 34) {
 }
 
 export function stars(rating) {
+  if (rating == null) return h("span.stars.stars--new", { title: "No ratings on OpenStreetMap yet" }, "New on the map");
   return h("span.stars", { title: `${rating} out of 5` }, "★", h("b", {}, rating.toFixed(1)));
 }
 

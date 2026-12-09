@@ -121,7 +121,8 @@ export class BrowseView {
     this.listHead = h("div.list-head");
     this.chipRow = h("div.chips");
     this.listBar = h("div.listbar");
-    this.sidebar = h("aside.sidebar", this.listHead, this.chipRow, this.listBar, this.listEl);
+    this.attrEl = h("p.attrib", {}, "Live places from OpenStreetMap · © OpenStreetMap contributors");
+    this.sidebar = h("aside.sidebar", this.listHead, this.chipRow, this.listBar, this.listEl, this.attrEl);
 
     this.mapNode = h("div.maparea");
     this.aiNode = h("aside.ai-panel");
@@ -159,12 +160,27 @@ export class BrowseView {
     if (!store.state.center) {
       const ok = await this.requestPrecise(true);
       if (!ok) {
-        store.update({ center: { ...CONFIG.defaultCenter } });
+        // Never pretend the default city is where the person is.
+        store.update({ center: { ...CONFIG.defaultCenter }, centerIsDefault: true });
         this.renderLocationLabel();
       }
     } else {
       this.renderLocationLabel();
     }
+  }
+
+  locationBanner() {
+    const c = store.state.center;
+    const isDefault = store.state.centerIsDefault ||
+      (c && !c.accuracy && c.label === CONFIG.defaultCenter.label);
+    if (!isDefault) return null;
+    return h("button.locbanner", {
+      onclick: async () => {
+        const ok = await this.requestPrecise();
+        if (ok) { store.update({ centerIsDefault: false }); this.refresh(); }
+        else this.openLocation();
+      }
+    }, h("span", { html: icon("pin") }), "You're seeing Bengaluru — tap to use your real location");
   }
 
   renderLocationLabel() {
@@ -300,6 +316,8 @@ export class BrowseView {
     try {
       const res = await this.ctx.provider.search(store.state.center, { radius: store.state.radius });
       this.pool = res.items;
+      this.effRadius = res.radius || store.state.radius;
+      this.updateAttribution();
     } catch (err) {
       console.error(err);
       this.pool = [];
@@ -307,6 +325,16 @@ export class BrowseView {
     }
     this.loading = false;
     this.applyFilters();
+  }
+
+  updateAttribution() {
+    if (!this.attrEl) return;
+    const src = this.ctx.provider.source;
+    this.attrEl.textContent = src === "openstreetmap"
+      ? "Live places from OpenStreetMap · © OpenStreetMap contributors"
+      : src === "google"
+        ? "Places from Google"
+        : "Sample places — live OpenStreetMap data unavailable right now";
   }
 
   applyFilters() {
@@ -320,7 +348,9 @@ export class BrowseView {
       });
     }
     if (this.openNow) items = items.filter((p) => isOpenNow(p.hours));
-    items.sort((a, b) => this.sort === "rating" ? (b.rating - a.rating) || (a.distance - b.distance) : a.distance - b.distance);
+    items.sort((a, b) => this.sort === "rating"
+      ? ((b.rating ?? -1) - (a.rating ?? -1)) || (a.distance - b.distance)
+      : a.distance - b.distance);
     this.items = items;
     this.renderList();
     this.renderListHead();
@@ -341,13 +371,14 @@ export class BrowseView {
 
   renderListHead() {
     const c = store.state.center;
-    this.listHead.replaceChildren(
+    this.listHead.replaceChildren(...[
+      this.locationBanner(),
       h("div", {},
         h("h1", {}, store.state.category === "all" ? "Near you" : CATEGORIES[store.state.category].label),
-        h("p", {}, this.loading ? "Loading places…" : `${this.items.length} place${this.items.length === 1 ? "" : "s"} · within ${(store.state.radius / 1000).toFixed(1)} km of ${shortLabel(c?.label)}`)
+        h("p", {}, this.loading ? "Loading places…" : `${this.items.length} place${this.items.length === 1 ? "" : "s"} · within ${((this.effRadius || store.state.radius) / 1000).toFixed(1)} km of ${shortLabel(c?.label)}`)
       ),
       h("button.iconbtn", { title: "Location and radius", "aria-label": "Location and radius", html: icon("sliders"), onclick: () => this.openLocation() })
-    );
+    ].filter(Boolean));
   }
 
   renderChips() {
@@ -414,8 +445,8 @@ export class BrowseView {
         ),
         h("div.place-card__meta", {},
           stars(p.rating),
-          h("span.dotsep", {}, "·"),
-          h("span", {}, `${p.reviews.toLocaleString()} reviews`),
+          p.reviews ? h("span.dotsep", {}, "·") : null,
+          p.reviews ? h("span", {}, `${p.reviews.toLocaleString()} reviews`) : null,
           h("span.dotsep", {}, "·"),
           h("span", {}, meta.label.replace(/s$/, ""))
         ),
@@ -488,7 +519,7 @@ export class BrowseView {
         h("h2", {}, p.name),
         h("div.drawer__rating", {},
           stars(p.rating),
-          h("span", {}, `${p.reviews.toLocaleString()} reviews`),
+          p.reviews ? h("span", {}, `${p.reviews.toLocaleString()} reviews`) : null,
           h("span.dotsep", {}, "·"),
           h("span", {}, priceLabel(p.priceLevel)),
           h("span.dotsep", {}, "·"),
@@ -515,7 +546,7 @@ export class BrowseView {
         h("h4", {}, "More " + meta.label.toLowerCase() + " nearby"),
         ...similar.map((s) => h("button.simrow", { onclick: () => { close(); this.openDetail(s.id); } },
           h("span.simrow__ico", { style: { color: meta.color } }, meta.icon),
-          h("span", {}, h("b", {}, s.name), h("small", {}, `${s.rating.toFixed(1)}★ · ${fmtDistance(s.distance)}`)),
+          h("span", {}, h("b", {}, s.name), h("small", {}, `${s.rating != null ? s.rating.toFixed(1) + "★" : s.category} · ${fmtDistance(s.distance)}`)),
           h("span", { html: icon("chevron") })
         ))
       ) : null

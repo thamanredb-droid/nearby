@@ -121,6 +121,7 @@ html, body { height: 100%; }
 
 .stars { color: var(--warn); display: inline-flex; align-items: center; gap: 4px; font-size: 13px; }
 .stars b { color: var(--txt); font-weight: 600; }
+.stars--new { color: var(--mint, #22d3a7); font-size: 11px; letter-spacing: .02em; text-transform: uppercase; font-weight: 600; }
 
 .avatar {
   display: inline-grid; place-items: center; flex: none;

@@ -11,6 +11,7 @@
 import { SEED_PLACES, CATEGORIES, SYNTH_POOLS } from "./seed.js";
 import { haversine, isOpenNow } from "./ui.js";
 import { CONFIG } from "./config.js";
+import { searchOSM } from "./osm.js";
 
 const BLR = { lat: 12.9716, lng: 77.5946, label: "Bengaluru, India" };
 const SYNTH_RADIUS = 26000; // a curated set is "nearby" within this distance
@@ -103,13 +104,31 @@ export class PlacesProvider {
    * @param {{radius?:number, category?:string, query?:string, openNow?:boolean}} opts
    */
   async search(center, opts = {}) {
-    const radius = opts.radius ?? CONFIG.defaultRadiusMeters;
+    let radius = opts.radius ?? CONFIG.defaultRadiusMeters;
     let pool;
+
+    this.live = false;
 
     if (CONFIG.googleMapsApiKey && CONFIG.useGooglePlaces) {
       pool = await this.googleSearch(center, opts);
+      this.live = true;
+      this.source = "google";
+    } else if (CONFIG.useOpenData !== false) {
+      // Real OpenStreetMap data, straight from the browser — no key.
+      // The query radius is capped so public Overpass servers stay fast.
+      radius = Math.min(radius, CONFIG.osmMaxRadiusMeters || 3000);
+      const live = await searchOSM(center, radius);
+      if (live) {
+        pool = live.places;
+        this.live = true;
+        this.source = "openstreetmap";
+      } else {
+        pool = this.demoSearch(center, opts);
+        this.source = "demo";
+      }
     } else {
       pool = this.demoSearch(center, opts);
+      this.source = "demo";
     }
 
     let items = pool.map((p) => ({ ...p, distance: haversine(center, p) }));

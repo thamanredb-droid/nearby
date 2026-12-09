@@ -17,6 +17,15 @@ export const CONFIG = {
   // Set false to keep the seeded dataset while still getting Google map tiles.
   useGooglePlaces: true,
 
+  // ── Real places, no key ───────────────────────────────────────────────
+  // With no Google key, listings come live from OpenStreetMap (Overpass API):
+  // real shops, salons, cafes and restaurants at their real coordinates.
+  // Set false to go back to the seeded demo dataset.
+  useOpenData: true,
+  // How far (metres) a single live lookup reaches. Wider is slower on the
+  // free public servers.
+  osmMaxRadiusMeters: 3000,
+
   // ── Sign in with Google ───────────────────────────────────────────────
   // OAuth 2.0 Web client ID from Google Cloud Console.
   // Turns on: the real Google account picker. Empty -> demo account picker.
