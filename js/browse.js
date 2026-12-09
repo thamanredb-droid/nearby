@@ -4,7 +4,7 @@ import { h, icon, avatarNode, fmtDistance, priceLabel, isOpenNow, hoursLabel, st
 import { CATEGORIES, AREAS } from "./seed.js";
 import { CONFIG } from "./config.js";
 import { store } from "./store.js";
-import { NearbyMap } from "./map.js";
+import { NearbyMap, loadMaps } from "./map.js";
 import { AIPanel } from "./chat.js";
 import { isMember, openUpgrade, PRICE } from "./membership.js";
 import { signIn } from "./auth.js";
@@ -240,6 +240,31 @@ export class BrowseView {
     };
     searchInput.addEventListener("input", renderAreas);
     renderAreas();
+
+    // With a Maps key, the area box becomes a real Google Places search.
+    if (CONFIG.googleMapsApiKey) {
+      loadMaps()
+        .then((maps) => {
+          if (!maps?.places?.Autocomplete) return;
+          const ac = new maps.places.Autocomplete(searchInput, {
+            fields: ["formatted_address", "name", "geometry"],
+            types: ["geocode", "establishment"]
+          });
+          ac.addListener("place_changed", () => {
+            const place = ac.getPlace();
+            const loc = place.geometry?.location;
+            if (!loc) return;
+            store.update({
+              center: { lat: loc.lat(), lng: loc.lng(), label: place.formatted_address || place.name || "Selected place" }
+            });
+            this.renderLocationLabel();
+            m.close();
+            this.refresh();
+            toast("Location set.", "success");
+          });
+        })
+        .catch(() => { /* stays on the built-in area list */ });
+    }
 
     const radiusVal = h("b", {}, `${(store.state.radius / 1000).toFixed(1)} km`);
     const slider = h("input.range", {

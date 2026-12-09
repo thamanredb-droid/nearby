@@ -65,7 +65,7 @@ export const CONFIG = {
 
 | Key | What it turns on | What happens without it |
 |---|---|---|
-| `googleMapsApiKey` | Real Google map tiles, pan/zoom, Google markers, and **live places** from the Places API (New) | Built-in canvas map that still plots every result at its true coordinates; seeded sample listings |
+| `googleMapsApiKey` | Real Google map tiles, pan/zoom, Google markers, **live places** from the Places API (New), and Google Places autocomplete in the location picker | Built-in canvas map that still plots every result at its true coordinates; seeded sample listings; preset area picker |
 | `googleClientId` | The real Google account picker (Google Identity Services) | Demo account picker — same user object, same profile fill |
 | `appleClientId` + `appleRedirectUri` | The real Apple ID popup (Sign in with Apple JS) | Demo Apple ID picker |
 | `ai.apiKey` | Real model answers from any OpenAI-compatible endpoint, grounded in the nearby places | On-device intent engine answers from the same places data |

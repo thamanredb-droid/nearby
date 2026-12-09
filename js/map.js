@@ -320,11 +320,11 @@ export class NearbyMap {
 
 /* ── helpers ──────────────────────────────────────────────────────────── */
 
-function loadMaps() {
+export function loadMaps() {
   return new Promise((resolve, reject) => {
     if (window.google?.maps) return resolve();
     const s = document.createElement("script");
-    s.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(CONFIG.googleMapsApiKey)}&v=weekly&libraries=marker`;
+    s.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(CONFIG.googleMapsApiKey)}&v=weekly&libraries=marker,places`;
     s.async = true;
     s.onload = resolve;
     s.onerror = () => reject(new Error("Google Maps failed to load"));
